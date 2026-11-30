@@ -58,7 +58,62 @@ public class ChartsViewModel : INotifyPropertyChanged
     {
         _dataService = dataService;
         _weatherService = weatherService;
+        _syncZoom = Preferences.Default.Get(SyncZoomPreferenceKey, false);
         InitializeAxes();
+
+        foreach (var axis in AllXAxes)
+            axis.PropertyChanged += OnXAxisPropertyChanged;
+    }
+
+    private const string SyncZoomPreferenceKey = "ChartsSyncZoom";
+    private bool _syncZoom;
+    private bool _propagatingLimits;
+
+    /// <summary>
+    /// When true, zooming or panning any chart applies the same date range to every chart.
+    /// All X axes are <see cref="DateTimeAxis"/> instances, so their limits share units (ticks).
+    /// </summary>
+    public bool SyncZoom
+    {
+        get => _syncZoom;
+        set
+        {
+            if (!SetProperty(ref _syncZoom, value)) return;
+            Preferences.Default.Set(SyncZoomPreferenceKey, value);
+            // Start from a common view so the charts don't snap to whichever one moves next.
+            if (value) ResetZoom();
+        }
+    }
+
+    public IEnumerable<Axis> AllXAxes =>
+        new[] { BurnRateXAxes, PriceXAxes, KFactorXAxes, DeliveryComparisonXAxes }.SelectMany(a => a);
+
+    public void ResetZoom()
+    {
+        _propagatingLimits = true;
+        try
+        {
+            foreach (var axis in AllXAxes)
+                axis.MinLimit = axis.MaxLimit = null;
+        }
+        finally { _propagatingLimits = false; }
+    }
+
+    private void OnXAxisPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (!_syncZoom || _propagatingLimits || sender is not Axis source) return;
+        if (e.PropertyName is not (nameof(Axis.MinLimit) or nameof(Axis.MaxLimit))) return;
+
+        _propagatingLimits = true;
+        try
+        {
+            foreach (var axis in AllXAxes.Where(a => !ReferenceEquals(a, source)))
+            {
+                axis.MinLimit = source.MinLimit;
+                axis.MaxLimit = source.MaxLimit;
+            }
+        }
+        finally { _propagatingLimits = false; }
     }
 
     private void InitializeAxes()

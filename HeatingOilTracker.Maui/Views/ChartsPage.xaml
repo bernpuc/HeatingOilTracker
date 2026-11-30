@@ -8,9 +8,19 @@
     <ScrollView x:Name="ChartsScrollView">
         <VerticalStackLayout Padding="16" Spacing="16">
 
-            <Label Text="Ctrl + scroll to zoom  ·  Double-click a chart to reset zoom"
+            <Label Text="{OnPlatform WinUI='Ctrl + scroll to zoom  ·  Drag or Shift + scroll to pan  ·  Double-click to reset', Default='Pinch to zoom  ·  Drag to pan'}"
                    FontSize="11" TextColor="#94a3b8"
                    IsVisible="{Binding HasData}"/>
+
+            <HorizontalStackLayout Spacing="4" IsVisible="{Binding HasData}">
+                <CheckBox IsChecked="{Binding SyncZoom}" VerticalOptions="Center"/>
+                <Label Text="Zoom and pan all charts together"
+                       FontSize="13" TextColor="#334155" VerticalOptions="Center">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnSyncZoomLabelTapped"/>
+                    </Label.GestureRecognizers>
+                </Label>
+            </HorizontalStackLayout>
 
             <!-- Empty State -->
             <Label Text="No delivery data available. Add deliveries to see charts."
