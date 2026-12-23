@@ -69,14 +69,6 @@ public static class MauiProgram
         builder.Logging.AddDebug();
 #endif
 
-        // Build the app first
-        var mauiApp = builder.Build();
-
-#if DEBUG
-        var dataService = mauiApp.Services.GetRequiredService<IDataService>();
-        Task.Run(async () => await DevDataSeeder.SeedIfEmptyAsync(dataService));
-#endif
-
-        return mauiApp;
+        return builder.Build();
     }
 }
