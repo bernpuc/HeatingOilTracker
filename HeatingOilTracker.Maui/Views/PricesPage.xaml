@@ -26,9 +26,6 @@
                                FontAttributes="Bold" TextColor="#92400e"/>
                         <Label Text="{Binding ErrorMessage}"
                                FontSize="13" TextColor="#92400e"/>
-                        <Label Text="Go to Settings → API Keys to add your free EIA API key."
-                               IsVisible="{Binding ShowApiKeyHint}"
-                               FontSize="12" TextColor="#92400e"/>
                     </VerticalStackLayout>
                 </Border>
 

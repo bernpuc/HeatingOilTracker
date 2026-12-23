@@ -20,7 +20,6 @@ public class PricesViewModel : INotifyPropertyChanged
     private bool _hasData;
     private bool _isLoading;
     private bool _hasError;
-    private bool _showApiKeyHint;
     private string _regionName = string.Empty;
     private string _latestRegionPrice = string.Empty;
     private string _latestNationalPrice = string.Empty;
@@ -35,7 +34,6 @@ public class PricesViewModel : INotifyPropertyChanged
     public bool HasData    { get => _hasData;    set => SetProperty(ref _hasData, value); }
     public bool IsLoading  { get => _isLoading;  set => SetProperty(ref _isLoading, value); }
     public bool HasError   { get => _hasError;   set => SetProperty(ref _hasError, value); }
-    public bool ShowApiKeyHint { get => _showApiKeyHint; set => SetProperty(ref _showApiKeyHint, value); }
     public string RegionName         { get => _regionName;         set => SetProperty(ref _regionName, value); }
     public string LatestRegionPrice  { get => _latestRegionPrice;  set => SetProperty(ref _latestRegionPrice, value); }
     public string LatestNationalPrice{ get => _latestNationalPrice; set => SetProperty(ref _latestNationalPrice, value); }
@@ -92,7 +90,6 @@ public class PricesViewModel : INotifyPropertyChanged
         IsLoading = true;
         HasData = false;
         HasError = false;
-        ShowApiKeyHint = false;
 
         try
         {
@@ -114,7 +111,7 @@ public class PricesViewModel : INotifyPropertyChanged
 
             if (regionPrices.Count == 0)
             {
-                ErrorMessage = $"EIA has no recent residential heating oil prices for {RegionName}. Try another region in Settings.";
+                ErrorMessage = $"EIA has no recent residential heating oil prices for {RegionName}.";
                 HasError = true;
                 return;
             }
@@ -145,7 +142,6 @@ public class PricesViewModel : INotifyPropertyChanged
         catch (EiaApiException ex)
         {
             ErrorMessage = DescribeFailure(ex);
-            ShowApiKeyHint = ex.Failure is EiaFailure.ApiKeyMissing or EiaFailure.ApiKeyRejected;
             HasError = true;
         }
         catch (Exception ex)
@@ -166,10 +162,10 @@ public class PricesViewModel : INotifyPropertyChanged
         {
             EiaFailure.ApiKeyMissing  => "No EIA API key is configured.",
             EiaFailure.ApiKeyRejected => $"EIA did not accept your API key{status}.",
-            EiaFailure.RateLimited    => $"EIA's request limit was reached{status}. Try again later.",
-            EiaFailure.Blocked        => $"EIA's firewall blocked this app's request{status}. This is not a problem with your API key.",
-            EiaFailure.Network        => "Could not connect to the EIA API. Check your internet connection and try again.",
-            _                         => $"The EIA API returned an error{status}. Try again later."
+            EiaFailure.RateLimited    => $"EIA's request limit was reached{status}.",
+            EiaFailure.Blocked        => $"EIA blocked the request{status}.",
+            EiaFailure.Network        => "Could not connect to the EIA API.",
+            _                         => $"The EIA API returned an error{status}."
         };
     }
 

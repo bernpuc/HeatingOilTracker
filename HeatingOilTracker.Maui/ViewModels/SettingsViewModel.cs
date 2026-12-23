@@ -276,7 +276,7 @@ public class SettingsViewModel : INotifyPropertyChanged
             }
             else
             {
-                await Shell.Current.DisplayAlert("Sync", $"Sync failed: {result.Status}", "OK");
+                await Shell.Current.DisplayAlert("Sync", $"Sync failed: {result.ErrorMessage ?? result.Status.ToString()}", "OK");
             }
         }
         catch (Exception ex)
@@ -355,7 +355,7 @@ public class SettingsViewModel : INotifyPropertyChanged
             }
             else
             {
-                await Shell.Current.DisplayAlert("No Results", "No locations found. Try a different search term.", "OK");
+                await Shell.Current.DisplayAlert("No Results", "No locations found.", "OK");
             }
         }
         catch (Exception ex)
@@ -422,7 +422,7 @@ public class SettingsViewModel : INotifyPropertyChanged
             else
             {
                 WeatherStatus = "No data returned from API";
-                await Shell.Current.DisplayAlert("No Data", "No weather data returned. Try again later.", "OK");
+                await Shell.Current.DisplayAlert("No Data", "No weather data returned.", "OK");
             }
         }
         catch (Exception ex)
