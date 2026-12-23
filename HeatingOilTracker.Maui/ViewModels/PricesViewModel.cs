@@ -20,6 +20,7 @@ public class PricesViewModel : INotifyPropertyChanged
     private bool _hasData;
     private bool _isLoading;
     private bool _hasError;
+    private bool _showApiKeyHint;
     private string _regionName = string.Empty;
     private string _latestRegionPrice = string.Empty;
     private string _latestNationalPrice = string.Empty;
@@ -34,6 +35,7 @@ public class PricesViewModel : INotifyPropertyChanged
     public bool HasData    { get => _hasData;    set => SetProperty(ref _hasData, value); }
     public bool IsLoading  { get => _isLoading;  set => SetProperty(ref _isLoading, value); }
     public bool HasError   { get => _hasError;   set => SetProperty(ref _hasError, value); }
+    public bool ShowApiKeyHint { get => _showApiKeyHint; set => SetProperty(ref _showApiKeyHint, value); }
     public string RegionName         { get => _regionName;         set => SetProperty(ref _regionName, value); }
     public string LatestRegionPrice  { get => _latestRegionPrice;  set => SetProperty(ref _latestRegionPrice, value); }
     public string LatestNationalPrice{ get => _latestNationalPrice; set => SetProperty(ref _latestNationalPrice, value); }
@@ -90,6 +92,7 @@ public class PricesViewModel : INotifyPropertyChanged
         IsLoading = true;
         HasData = false;
         HasError = false;
+        ShowApiKeyHint = false;
 
         try
         {
@@ -111,7 +114,7 @@ public class PricesViewModel : INotifyPropertyChanged
 
             if (regionPrices.Count == 0)
             {
-                ErrorMessage = "No price data returned. Verify your EIA API key in Settings → API Keys.";
+                ErrorMessage = $"EIA has no recent residential heating oil prices for {RegionName}. Try another region in Settings.";
                 HasError = true;
                 return;
             }
@@ -139,17 +142,35 @@ public class PricesViewModel : INotifyPropertyChanged
 
             HasData = true;
         }
+        catch (EiaApiException ex)
+        {
+            ErrorMessage = DescribeFailure(ex);
+            ShowApiKeyHint = ex.Failure is EiaFailure.ApiKeyMissing or EiaFailure.ApiKeyRejected;
+            HasError = true;
+        }
         catch (Exception ex)
         {
-            ErrorMessage = ex is HttpRequestException
-                ? "Could not reach the EIA API. Check your API key in Settings → API Keys."
-                : $"Error loading price data: {ex.Message}";
+            ErrorMessage = $"Error loading price data: {ex.Message}";
             HasError = true;
         }
         finally
         {
             IsLoading = false;
         }
+    }
+
+    private static string DescribeFailure(EiaApiException ex)
+    {
+        var status = ex.StatusCode is { } code ? $" (HTTP {(int)code})" : string.Empty;
+        return ex.Failure switch
+        {
+            EiaFailure.ApiKeyMissing  => "No EIA API key is configured.",
+            EiaFailure.ApiKeyRejected => $"EIA did not accept your API key{status}.",
+            EiaFailure.RateLimited    => $"EIA's request limit was reached{status}. Try again later.",
+            EiaFailure.Blocked        => $"EIA's firewall blocked this app's request{status}. This is not a problem with your API key.",
+            EiaFailure.Network        => "Could not connect to the EIA API. Check your internet connection and try again.",
+            _                         => $"The EIA API returned an error{status}. Try again later."
+        };
     }
 
     private void ComputeTrend(List<EiaHeatingOilPrice> region, List<EiaHeatingOilPrice> national, string regionCode)
@@ -187,10 +208,10 @@ public class PricesViewModel : INotifyPropertyChanged
                     : $"{weekPct:F1}% week-over-week";
 
         var yoyStr = string.Empty;
-        if (region.Count >= 52)
+        if (EiaHeatingOilPrice.FindYearAgo(region) is { PricePerGallon: > 0 } yearAgo)
         {
-            var yoy    = region[0].PricePerGallon - region[51].PricePerGallon;
-            var yoyPct = region[51].PricePerGallon > 0 ? yoy / region[51].PricePerGallon * 100m : 0m;
+            var yoy    = region[0].PricePerGallon - yearAgo.PricePerGallon;
+            var yoyPct = yoy / yearAgo.PricePerGallon * 100m;
             yoyStr = $" · {(yoy >= 0 ? "+" : "")}{yoyPct:F1}% year-over-year";
         }
 

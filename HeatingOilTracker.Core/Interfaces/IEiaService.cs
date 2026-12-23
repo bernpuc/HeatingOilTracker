@@ -9,10 +9,12 @@ namespace HeatingOilTracker.Core.Interfaces;
 public interface IEiaService
 {
     /// <summary>
-    /// Returns weekly No. 2 heating oil retail prices for the given region.
+    /// Returns residential No. 2 heating oil prices for the given region, newest first.
+    /// EIA collects these weekly from October to March, so expect gaps outside the heating season.
     /// </summary>
+    /// <exception cref="EiaApiException">The request failed; see <see cref="EiaApiException.Failure"/>.</exception>
     /// <param name="regionCode">EIA duoarea code. Use <see cref="EiaRegion"/> constants.</param>
-    /// <param name="weeks">Number of recent weeks to fetch (max 5000).</param>
+    /// <param name="weeks">How many calendar weeks to look back (max 5000).</param>
     Task<List<EiaHeatingOilPrice>> GetWeeklyPricesAsync(string regionCode, int weeks = 52);
 
     /// <summary>
