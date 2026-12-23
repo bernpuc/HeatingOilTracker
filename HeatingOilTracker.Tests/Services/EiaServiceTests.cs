@@ -43,6 +43,17 @@ public class EiaServiceTests
     }
 
     [Fact]
+    public async Task Requests_IdentifyAppWithProjectUrl()
+    {
+        var handler = new StubHandler(HttpStatusCode.OK, PriceJson);
+
+        await CreateSut(handler).GetWeeklyPricesAsync("NUS");
+
+        // EIA's firewall rejects a User-Agent without a reference URL.
+        handler.UserAgent.Should().Be("HeatingOilTracker/1.0 (+https://github.com/bernpuc/HeatingOilTracker)");
+    }
+
+    [Fact]
     public async Task GetWeeklyPricesAsync_ReturnsPricesNewestFirstAndSkipsMissingValues()
     {
         var result = await CreateSut(new StubHandler(HttpStatusCode.OK, PriceJson)).GetWeeklyPricesAsync("NUS");
@@ -121,10 +132,12 @@ public class EiaServiceTests
         public StubHandler(Exception error) : this(() => throw error) { }
 
         public Uri? RequestUri { get; private set; }
+        public string? UserAgent { get; private set; }
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             RequestUri = request.RequestUri;
+            UserAgent = request.Headers.UserAgent.ToString();
             return Task.FromResult(respond());
         }
     }

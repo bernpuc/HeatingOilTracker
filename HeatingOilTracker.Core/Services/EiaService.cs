@@ -21,6 +21,9 @@ public class EiaService : IEiaService
     private const string HeatingOilProduct = "EPD2F";
     private const string ResidentialProcess = "PRS";
 
+    // The project URL is required: since 2026-12-18 EIA's firewall answers 403 to a bare name/version.
+    private const string UserAgent = "HeatingOilTracker/1.0 (+https://github.com/bernpuc/HeatingOilTracker)";
+
     private readonly HttpClient _httpClient;
     private readonly Func<string> _getApiKey;
 
@@ -31,7 +34,7 @@ public class EiaService : IEiaService
     {
         _getApiKey = getApiKey;
         _httpClient = httpClient;
-        _httpClient.DefaultRequestHeaders.Add("User-Agent", "HeatingOilTracker/1.0");
+        _httpClient.DefaultRequestHeaders.Add("User-Agent", UserAgent);
     }
 
     public async Task<List<EiaHeatingOilPrice>> GetWeeklyPricesAsync(string regionCode, int weeks = 52)
