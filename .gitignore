@@ -57,3 +57,6 @@ appsettings.*.json
 # Android signing keystore and its password (machine-specific secrets)
 *.keystore
 keystorepasswordinhere.txt
+
+# Test results and coverage reports
+TestResults/
