@@ -150,14 +150,15 @@ Data is stored locally in JSON format at:
 
 Optional cloud backup can be configured to sync this data to a cloud-synced folder. The MAUI app additionally supports Kassandra sync to share data between Android and Windows.
 
-## Sample Data
+## CSV Import Format
 
-A sample dataset is included in the `samples/` folder to demonstrate the app's features without entering real data. To use it:
+Import deliveries from **Deliveries** > **Import CSV**. The file needs a header row; `Notes` is optional, and rows with a date that already has a delivery are skipped.
 
-1. Go to **Deliveries** > **Import CSV**
-2. Select `samples/demo-deliveries.csv`
-
-See [samples/README.md](samples/README.md) for details.
+```csv
+Date,Gallons,Price Per Gallon,Notes
+2026-01-15,175.0,3.25,Winter fill
+2026-02-10,160.0,3.35,
+```
 
 ## Key Calculations
 
