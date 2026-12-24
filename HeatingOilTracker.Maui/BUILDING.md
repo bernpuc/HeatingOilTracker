@@ -63,10 +63,10 @@ Output directory: `HeatingOilTracker.Maui\bin\Release\net9.0-windows10.0.19041.0
 
 ```bash
 cd HeatingOilTracker.Maui\Package
-makensis -DVERSION=2.0.3 Installer.nsi
+makensis -DVERSION=2.1.0 Installer.nsi
 ```
 
-Output: `HeatingOilTracker.Maui\Package\HeatingOilTrackerMaui 2.0.3 Installer.exe`
+Output: `HeatingOilTracker.Maui\Package\HeatingOilTrackerMaui 2.1.0 Installer.exe`
 
 ### Notes
 
